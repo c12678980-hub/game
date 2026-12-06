@@ -75,6 +75,21 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(e.message));
+
+/** Panels expose either a .panel-close button or a header action button. */
+async function closePanel() {
+  for (const sel of ['.panel-close', '.panel-head-actions .icon-btn']) {
+    const el = page.locator(sel).first();
+    if (await el.count()) {
+      await el.click({ timeout: 5000 }).catch(() => {});
+      if (!(await page.locator('.panel').count())) return;
+    }
+  }
+  await page.keyboard.press('Escape');
+  if (await page.locator('.panel').count()) {
+    await page.waitForSelector('.panel', { state: 'detached', timeout: 10000 }).catch(() => {});
+  }
+}
 const phaseLog = [];
 page.on('console', (m) => {
   const text = m.text();
@@ -97,7 +112,7 @@ try {
   check('presidential identity is loaded', /Alexander Voss/i.test(worldText));
 
   const panels = [
-    { nav: 'MAP', expect: /neon bay/i, label: 'map' },
+    { nav: 'MAP', expect: /country map|republic of aventia/i, label: 'map' },
     { nav: 'BANK', expect: /move funds/i, label: 'bank' },
     { nav: 'GARAGE', expect: /./, label: 'garage' },
     { nav: 'PROPERTY', expect: /./, label: 'property' },
@@ -117,8 +132,8 @@ try {
     const body = await page.locator('.panel').first().innerText();
     check(`${p.label} panel opens with content`, head.trim().length > 0 && body.length > 40, head.trim());
     check(`${p.label} panel shows expected content`, p.expect.test(body), body.slice(0, 80).replace(/\n/g, ' | '));
-    await page.click('.panel-close');
-    await page.waitForSelector('.panel', { state: 'detached', timeout: 10000 });
+    await closePanel();
+    check(`${p.label} panel closes`, (await page.locator('.panel').count()) === 0);
   }
 
   check('no uncaught page errors', pageErrors.length === 0, pageErrors.join('; '));
