@@ -968,8 +968,25 @@ export class GameEngine {
   /* ------------------------------ status ----------------------------- */
 
   status() {
-    // Safe before the world finishes building: the HUD polls this immediately.
-    const p = this.player?.position || { x: 0, z: 0 };
+    // The HUD polls this the moment it mounts, before the world build creates
+    // the player. Return a complete status so callers never see undefined.
+    if (!this.player) {
+      return {
+        mode: 'foot',
+        district: 'Neon Bay',
+        position: { x: 0, z: 0 },
+        speed: 0,
+        vehicle: null,
+        vehicleClass: null,
+        interior: null,
+        prompt: 'Streaming Neon Bay…',
+        hour: 12,
+        weather: 'clear',
+        night: 0,
+        yaw: 0,
+      };
+    }
+    const p = this.player.position;
     const d = districtAt(p.x, p.z);
     let prompt = '';
     if (this.interior) {
