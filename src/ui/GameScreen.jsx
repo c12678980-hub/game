@@ -182,10 +182,11 @@ export default function GameScreen({ profile, net, notify, onLogout }) {
     localStorage.setItem('nationlife.settings', JSON.stringify(settings));
     const engine = engineRef.current;
     if (!engine) return;
-    if (engine.controls) {
-      engine.controls.sensitivity = settings.sensitivity;
-      engine.controls.invertY = settings.invertY;
-      engine.controls.fov = settings.fov;
+    engine.sensitivity = settings.sensitivity;
+    engine.invertY = settings.invertY;
+    if (engine.camera) {
+      engine.camera.fov = settings.fov;
+      engine.camera.updateProjectionMatrix?.();
     }
   }, [settings]);
 

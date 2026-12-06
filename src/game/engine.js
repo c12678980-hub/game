@@ -528,7 +528,7 @@ export class GameEngine {
 
     this.onMouseMove = (e) => {
       if (!this.pointerLocked) return;
-      this.look(e.movementX * 0.0024, e.movementY * 0.0021);
+      this.look(e.movementX * 0.0024 * (this.sensitivity || 1), e.movementY * 0.0021 * (this.sensitivity || 1) * (this.invertY ? -1 : 1));
     };
     this.onCanvasClick = () => {
       if (!this.inputEnabled) return;
