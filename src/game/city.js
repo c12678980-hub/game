@@ -75,16 +75,7 @@ const yieldFrame = () =>
     else setTimeout(resolve, 0);
   });
 
-const PHASE_T0 = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-let phaseStart = PHASE_T0();
-const phaseMark = (name) => {
-  const now = PHASE_T0();
-  if (typeof console !== 'undefined') console.log('BUILD_PHASE', name, Math.round(now - phaseStart));
-  phaseStart = now;
-};
-
 export async function buildCity() {
-  phaseStart = PHASE_T0();
   const group = new THREE.Group();
   const windowMaterials = [];
   const lampMaterials = [];
@@ -204,7 +195,6 @@ export async function buildCity() {
   });
 
   // district ground tints
-  phaseMark('sky+terrain');
   await yieldFrame();
   for (const d of DISTRICTS) {
     const isUrban = !['countryside', 'hills'].includes(d.id);
@@ -263,7 +253,6 @@ export async function buildCity() {
   const roofMat = new THREE.MeshStandardMaterial({ color: '#2a2f36', roughness: 0.9, metalness: 0.15 });
   const antennaMat = new THREE.MeshStandardMaterial({ color: '#8d949c', metalness: 0.9, roughness: 0.3 });
 
-  phaseMark('districts+roads');
   let builtCount = 0;
   for (const b of BUILDINGS) {
     // Chunk the heaviest stage so a big city never freezes the tab.
@@ -373,7 +362,6 @@ export async function buildCity() {
     beacon.material.emissiveIntensity = 1 + Math.sin(t * 1.6) * 0.9;
   });
 
-  phaseMark('buildings');
   await yieldFrame();
   const dockMat = new THREE.MeshStandardMaterial({ color: '#6b5439', roughness: 0.85 });
   for (const d of DOCKS) {
@@ -470,7 +458,6 @@ export async function buildCity() {
   }
 
   /* ------------------------ street furniture ------------------------- */
-  phaseMark('docks+parks');
   await yieldFrame();
   const lampPositions = [];
   for (const x of GRID_X) {

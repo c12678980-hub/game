@@ -111,22 +111,15 @@ export class GameEngine {
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.4, 3400);
 
     this.city = await buildCity();
-    const _t = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    let _m = _t();
-    const _mark = (n) => { const now = _t(); console.log('BUILD_PHASE', n, Math.round(now - _m)); _m = now; };
-    _mark('city');
     this.scene.add(this.city.group);
     this.sunDir = this.city.sun.position.clone().normalize();
 
     this.buildAtmosphere();
-    _mark('atmosphere');
     this.buildPlayer(profile);
     this.buildWorldVehicles();
-    _mark('player+vehicles');
     this.buildTraffic();
     this.buildPedestrians();
     this.buildWildlife();
-    _mark('traffic+pedestrians+wildlife');
 
     this.composer = null;
     if (this.quality === 'high') {
@@ -141,9 +134,7 @@ export class GameEngine {
     this.bindEvents();
     this.clock = new THREE.Clock();
     this.running = true;
-    _mark('composer');
     this.renderLoop();
-    _mark('first-render');
     this.onEvent({ type: 'ready' });
     return this;
   }
