@@ -68,7 +68,14 @@ function runwayTexture() {
   return t;
 }
 
-export function buildCity() {
+/** Yield one animation frame so the browser can paint and stay responsive. */
+const yieldFrame = () =>
+  new Promise((resolve) => {
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => resolve());
+    else setTimeout(resolve, 0);
+  });
+
+export async function buildCity() {
   const group = new THREE.Group();
   const windowMaterials = [];
   const lampMaterials = [];
@@ -188,6 +195,7 @@ export function buildCity() {
   });
 
   // district ground tints
+  await yieldFrame();
   for (const d of DISTRICTS) {
     const isUrban = !['countryside', 'hills'].includes(d.id);
     const tex = isUrban ? concreteTexture(d.ground) : grassTexture();
@@ -245,7 +253,10 @@ export function buildCity() {
   const roofMat = new THREE.MeshStandardMaterial({ color: '#2a2f36', roughness: 0.9, metalness: 0.15 });
   const antennaMat = new THREE.MeshStandardMaterial({ color: '#8d949c', metalness: 0.9, roughness: 0.3 });
 
+  let builtCount = 0;
   for (const b of BUILDINGS) {
+    // Chunk the heaviest stage so a big city never freezes the tab.
+    if (++builtCount % 12 === 0) await yieldFrame();
     const floors = Math.max(2, Math.min(26, Math.round(b.h / 3.4)));
     const bays = Math.max(3, Math.min(9, Math.round(b.w / 5)));
     const key = `${b.kind}|${b.color}|${floors}|${bays}`;
@@ -351,6 +362,7 @@ export function buildCity() {
     beacon.material.emissiveIntensity = 1 + Math.sin(t * 1.6) * 0.9;
   });
 
+  await yieldFrame();
   const dockMat = new THREE.MeshStandardMaterial({ color: '#6b5439', roughness: 0.85 });
   for (const d of DOCKS) {
     const dock = new THREE.Mesh(new THREE.BoxGeometry(d.w, 1.1, d.d), dockMat);
@@ -446,6 +458,7 @@ export function buildCity() {
   }
 
   /* ------------------------ street furniture ------------------------- */
+  await yieldFrame();
   const lampPositions = [];
   for (const x of GRID_X) {
     for (let z = -1240; z <= 640; z += 130) {

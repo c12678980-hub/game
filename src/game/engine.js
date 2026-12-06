@@ -110,7 +110,7 @@ export class GameEngine {
 
     this.camera = new THREE.PerspectiveCamera(62, 1, 0.4, 3400);
 
-    this.city = buildCity();
+    this.city = await buildCity();
     this.scene.add(this.city.group);
     this.sunDir = this.city.sun.position.clone().normalize();
 
