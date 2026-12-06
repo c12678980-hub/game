@@ -86,6 +86,13 @@ export class GameEngine {
 
   async init(profile) {
     this.profile = profile;
+    // Yield one frame so the HUD and loading veil paint before the (heavy)
+    // world build blocks the main thread. Without this the player stares at a
+    // frozen black canvas for several seconds after entering the country.
+    await new Promise((resolve) => {
+      if (typeof requestAnimationFrame !== 'function') return resolve();
+      requestAnimationFrame(() => setTimeout(resolve, 0));
+    });
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: this.quality !== 'low',

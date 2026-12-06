@@ -95,9 +95,13 @@ export default function GameScreen({ profile, net, notify, onLogout }) {
       },
     });
     engineRef.current = engine;
-    engine.init(profile);
+    // Defer world construction by a tick so React can paint the HUD first.
+    const bootTimer = setTimeout(() => {
+      engine.init(profile).catch(() => setBooting(false));
+    }, 60);
     setTouch(window.matchMedia('(pointer: coarse)').matches);
     return () => {
+      clearTimeout(bootTimer);
       engine.dispose();
       engineRef.current = null;
     };
