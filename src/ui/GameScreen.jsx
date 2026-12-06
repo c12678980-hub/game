@@ -162,7 +162,7 @@ export default function GameScreen({ profile, net, notify, onLogout }) {
   useEffect(() => {
     const timer = setInterval(() => {
       const engine = engineRef.current;
-      if (!engine || !net.socket.connected) return;
+      if (!engine || !engine.player || !net.socket.connected) return;
       const s = engine.status();
       setStatus(s);
       const p = engine.player?.position;
@@ -283,7 +283,16 @@ export default function GameScreen({ profile, net, notify, onLogout }) {
 
   const activePanel = panel && PANEL_COMPONENTS[panel];
   const ActivePanel = activePanel;
-  const s = status || { district: 'Neon Bay', prompt: '', mode: 'foot', speed: 0, hour: 12, weather: 'clear', position: { x: 0, z: 0 } };
+  const s = {
+    district: 'Neon Bay',
+    prompt: '',
+    mode: 'foot',
+    speed: 0,
+    hour: 12,
+    weather: 'clear',
+    ...(status || {}),
+    position: status?.position || { x: 0, z: 0 },
+  };
   const nearbyLocations = useMemo(
     () =>
       LOCATIONS.filter((l) => Math.hypot(l.x - s.position.x, l.z - s.position.z) < 220)

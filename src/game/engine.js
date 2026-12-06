@@ -968,7 +968,8 @@ export class GameEngine {
   /* ------------------------------ status ----------------------------- */
 
   status() {
-    const p = this.player.position;
+    // Safe before the world finishes building: the HUD polls this immediately.
+    const p = this.player?.position || { x: 0, z: 0 };
     const d = districtAt(p.x, p.z);
     let prompt = '';
     if (this.interior) {
