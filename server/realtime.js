@@ -5,7 +5,7 @@
  * session membership and chat, and relays it to everyone in the same session.
  * Voice chat uses WebRTC between peers; this layer only relays signalling.
  */
-import { userByToken } from './auth.js';
+import { sessionUser } from './auth.js';
 import { db, saveStore, userById } from './store.js';
 import { handleAction, profile, markOnline, markOffline, ONLINE, isOnline, onlineCount, roleOf } from './game.js';
 import { WORLD } from '../shared/world.js';
@@ -72,7 +72,7 @@ function friendIdsOf(userId) {
 export function attachRealtime(io) {
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token || socket.handshake.query?.token;
-    const user = token ? userByToken(token) : null;
+    const user = token ? sessionUser(token) : null;
     if (!user) return next(new Error('unauthorized'));
     socket.data.userId = user.id;
     next();
