@@ -1,0 +1,30 @@
+{
+  "name": "nation-life-rp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nation Life RP - open world multiplayer country simulator (Three.js client + authoritative Node game server)",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "server": "node server/index.js",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "socket.io": "^4.8.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "socket.io-client": "^4.8.1",
+    "vite": "^7.1.12"
+  }
+}
